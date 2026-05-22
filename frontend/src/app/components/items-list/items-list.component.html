@@ -1,0 +1,173 @@
+<!-- Toast Notification -->
+@if (toast()) {
+  <div class="toast-container">
+    <div class="toast" [class.toast-success]="toast()?.type === 'success'" [class.toast-error]="toast()?.type === 'error'">
+      <div class="toast-content">
+        <span class="toast-icon">{{ toast()?.type === 'success' ? '✓' : '⚠' }}</span>
+        <span>{{ toast()?.message }}</span>
+      </div>
+    </div>
+  </div>
+}
+
+<div class="dashboard-container animate-fade-in">
+  <!-- Navbar -->
+  <nav class="navbar glass-panel">
+    <div class="nav-brand">
+      <span class="logo-icon">▲</span>
+      <h1>ApexInventory</h1>
+    </div>
+    
+    <div class="nav-user">
+      <div class="user-info">
+        <span class="username">{{ authService.currentUser()?.username }}</span>
+        <span class="role-badge" [class.badge-admin]="authService.isAdmin()">
+          {{ authService.currentUser()?.role }}
+        </span>
+      </div>
+      <button (click)="onLogout()" class="btn btn-secondary btn-sm">
+        <span>Logout</span>
+        <span class="icon">➔</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="content-header">
+      <div>
+        <h2>Item Directory</h2>
+        <p class="subtitle">Manage and track your product inventory details</p>
+      </div>
+      
+      @if (authService.isAdmin()) {
+        <button (click)="openAddModal()" class="btn btn-primary">
+          <span class="icon">+</span>
+          <span>Add New Item</span>
+        </button>
+      }
+    </div>
+
+    <!-- Table Card -->
+    <div class="glass-panel table-card">
+      @if (isLoading()) {
+        <div class="loader-container">
+          <div class="spinner"></div>
+          <p>Retrieving inventory data...</p>
+        </div>
+      } @else if (items().length === 0) {
+        <div class="empty-state">
+          <span class="empty-icon">📁</span>
+          <h3>No items found</h3>
+          <p>The inventory is currently empty. @if (authService.isAdmin()) { Click "Add New Item" to populate it. }</p>
+        </div>
+      } @else {
+        <div class="table-wrapper">
+          <table class="item-table">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Item Name</th>
+                <th>Description</th>
+                <th>Price</th>
+                <th>Date Added</th>
+                @if (authService.isAdmin()) {
+                  <th class="actions-header">Actions</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (item of items(); track item.id) {
+                <tr class="table-row">
+                  <td class="col-id">#{{ item.id }}</td>
+                  <td class="col-name">{{ item.name }}</td>
+                  <td class="col-desc">{{ item.description || '-' }}</td>
+                  <td class="col-price">${{ item.price | number:'1.2-2' }}</td>
+                  <td class="col-date">{{ item.createdAt | date:'mediumDate' }}</td>
+                  @if (authService.isAdmin()) {
+                    <td class="col-actions">
+                      <div class="action-buttons">
+                        <button (click)="openEditModal(item)" class="btn-icon btn-edit" title="Edit Item">
+                          ✎
+                        </button>
+                        <button (click)="onDeleteItem(item.id)" class="btn-icon btn-delete" title="Delete Item">
+                          🗑
+                        </button>
+                      </div>
+                    </td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </main>
+
+  <!-- Modal Dialog -->
+  @if (isModalOpen()) {
+    <div class="modal-backdrop animate-fade-in" (click)="closeModal()">
+      <div class="glass-panel modal-card" (click)="$event.stopPropagation()">
+        <div class="modal-header">
+          <h3>{{ modalTitle() }}</h3>
+          <button (click)="closeModal()" class="close-btn">&times;</button>
+        </div>
+
+        <form [formGroup]="itemForm" (ngSubmit)="onSaveItem()">
+          <div class="modal-body">
+            <div class="form-group">
+              <label for="name" class="form-label">Item Name</label>
+              <input 
+                type="text" 
+                id="name" 
+                formControlName="name" 
+                class="form-control" 
+                placeholder="Enter product name"
+              />
+              @if (itemForm.get('name')?.touched && itemForm.get('name')?.invalid) {
+                <div class="error-text">Name is required (2-200 chars).</div>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="price" class="form-label">Price ($)</label>
+              <input 
+                type="number" 
+                id="price" 
+                formControlName="price" 
+                class="form-control" 
+                step="0.01" 
+                min="0.01"
+              />
+              @if (itemForm.get('price')?.touched && itemForm.get('price')?.invalid) {
+                <div class="error-text">Price must be greater than zero.</div>
+              }
+            </div>
+
+            <div class="form-group">
+              <label for="description" class="form-label">Description</label>
+              <textarea 
+                id="description" 
+                formControlName="description" 
+                class="form-control text-area" 
+                rows="4" 
+                placeholder="Describe this product..."
+              ></textarea>
+              @if (itemForm.get('description')?.touched && itemForm.get('description')?.invalid) {
+                <div class="error-text">Description cannot exceed 1000 characters.</div>
+              }
+            </div>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" (click)="closeModal()" class="btn btn-secondary">Cancel</button>
+            <button type="submit" class="btn btn-primary" [disabled]="itemForm.invalid">
+              Save Item
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,109 @@
+<div class="login-container animate-fade-in">
+  <div class="glass-panel login-card">
+    <div class="logo-area">
+      <div class="logo-icon">▲</div>
+      <h2>{{ isSignUp() ? 'Create Account' : 'Welcome Back' }}</h2>
+      <p class="subtitle">{{ isSignUp() ? 'Sign up to get access to the inventory manager' : 'Sign in to access your dashboard' }}</p>
+    </div>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">
+        <span class="alert-icon">⚠</span>
+        <span class="alert-text">{{ errorMessage() }}</span>
+      </div>
+    }
+
+    @if (successMessage()) {
+      <div class="alert alert-success">
+        <span class="alert-icon">✓</span>
+        <span class="alert-text">{{ successMessage() }}</span>
+      </div>
+    }
+
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+      <div class="form-group">
+        <label for="username" class="form-label">Username</label>
+        <input 
+          type="text" 
+          id="username" 
+          formControlName="username" 
+          class="form-control" 
+          placeholder="Enter your username"
+          autocomplete="username"
+        />
+        @if (loginForm.get('username')?.touched && loginForm.get('username')?.invalid) {
+          <div class="error-text">Username must be at least 3 characters.</div>
+        }
+      </div>
+
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input 
+          type="password" 
+          id="password" 
+          formControlName="password" 
+          class="form-control" 
+          placeholder="••••••••"
+          autocomplete="current-password"
+        />
+        @if (loginForm.get('password')?.touched && loginForm.get('password')?.invalid) {
+          <div class="error-text">Password must be at least 4 characters.</div>
+        }
+      </div>
+
+      @if (isSignUp()) {
+        <div class="form-group">
+          <label for="role" class="form-label">Account Role</label>
+          <div class="role-selector">
+            <label class="role-option">
+              <input type="radio" formControlName="role" value="User" />
+              <span class="role-card">
+                <span class="role-title">Standard User</span>
+                <span class="role-desc">Read-only access</span>
+              </span>
+            </label>
+            <label class="role-option">
+              <input type="radio" formControlName="role" value="Admin" />
+              <span class="role-card">
+                <span class="role-title">Admin</span>
+                <span class="role-desc">Full CRUD operations</span>
+              </span>
+            </label>
+          </div>
+        </div>
+      }
+
+      <button type="submit" class="btn btn-primary w-full" [disabled]="loginForm.invalid || isLoading()">
+        @if (isLoading()) {
+          <span class="spinner"></span>
+          <span>Processing...</span>
+        } @else {
+          <span>{{ isSignUp() ? 'Register Account' : 'Sign In' }}</span>
+        }
+      </button>
+    </form>
+
+    @if (!isSignUp()) {
+      <div class="divider">
+        <span>or</span>
+      </div>
+
+      <button type="button" (click)="onOktaLogin()" class="btn btn-okta-login w-full" [disabled]="isLoading()">
+        <svg class="okta-logo-inline" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="45" fill="none" stroke="currentColor" stroke-width="12" />
+          <circle cx="50" cy="50" r="22" fill="currentColor" />
+        </svg>
+        <span>Sign In with Okta</span>
+      </button>
+    }
+
+    <div class="card-footer">
+      <p>
+        {{ isSignUp() ? 'Already have an account?' : "Don't have an account?" }}
+        <a href="javascript:void(0)" (click)="toggleMode()" class="toggle-link">
+          {{ isSignUp() ? 'Sign In instead' : 'Create one now' }}
+        </a>
+      </p>
+    </div>
+  </div>
+</div>

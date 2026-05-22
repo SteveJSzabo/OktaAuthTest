@@ -1,0 +1,70 @@
+<div class="okta-wrapper">
+  <!-- Top Dev Banner -->
+  <div class="dev-banner">
+    <span class="banner-badge">LOCAL PLAYGROUND</span>
+    <span class="banner-text">Simulated Okta Identity Provider — Testing OIDC PKCE Flow</span>
+  </div>
+
+  <div class="okta-container">
+    <div class="okta-card animate-fade-in">
+      <!-- Okta Logo Icon -->
+      <div class="okta-logo-section">
+        <svg class="okta-logo" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="50" cy="50" r="45" fill="none" stroke="#007dc1" stroke-width="8" />
+          <circle cx="50" cy="50" r="25" fill="#007dc1" />
+        </svg>
+        <span class="okta-brand-name">okta</span>
+      </div>
+
+      <div class="okta-header">
+        <h2>Sign In</h2>
+        <p class="subtitle">Access your organization's resources through federated SSO</p>
+      </div>
+
+      @if (errorMessage()) {
+        <div class="okta-alert">
+          <span class="alert-icon">⚠️</span>
+          <span class="alert-text">{{ errorMessage() }}</span>
+        </div>
+      }
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="username" class="form-label">Username / Email</label>
+          <input 
+            type="text" 
+            id="username" 
+            formControlName="username" 
+            class="form-control" 
+            placeholder="username@organization.com"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="form-group">
+          <label for="role" class="form-label">Simulate Claims Role</label>
+          <select id="role" formControlName="role" class="form-control select-control">
+            <option value="Admin">Admin (Full Write/Delete Access)</option>
+            <option value="User">User (Read-only Access)</option>
+          </select>
+          <small class="help-text">This will be injected inside the Okta token under the <strong>groups</strong> claim.</small>
+        </div>
+
+        <button type="submit" class="btn btn-okta w-full" [disabled]="loginForm.invalid || isLoading() || errorMessage()">
+          @if (isLoading()) {
+            <span class="spinner-okta"></span>
+            <span>Signing in...</span>
+          } @else {
+            <span>Sign In</span>
+          }
+        </button>
+      </form>
+
+      <div class="okta-card-footer">
+        <a href="javascript:void(0)" class="footer-link">Help</a>
+        <span class="separator">•</span>
+        <a href="javascript:void(0)" class="footer-link">Privacy Policy</a>
+      </div>
+    </div>
+  </div>
+</div>
